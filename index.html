@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caixa de entrada</title>
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--fg:#0f1a14;--mut:#6b7a72;--bd:#e3e9e6;--in:#eef2f0;--out:#d8f7c9;--ac:#128c7e;--ac2:#25d366}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1210;--card:#131c18;--fg:#e8f0ec;--mut:#8aa097;--bd:#22302a;--in:#1c2823;--out:#0f4338}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
+button,input,textarea,select{font:inherit;color:inherit}
+input,textarea,select{width:100%;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;background:var(--card);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--ac)}
+button{border:0;border-radius:12px;padding:10px 16px;background:linear-gradient(135deg,var(--ac2),var(--ac));color:#fff;font-weight:600;cursor:pointer}
+button.s{background:var(--in);color:var(--fg)}button:disabled{opacity:.5}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;box-shadow:0 1px 8px #0000000a}
+label{display:block;font-size:12px;color:var(--mut);margin:12px 0 4px;font-weight:600}
+#login{max-width:340px;margin:18vh auto;display:flex;flex-direction:column;gap:10px}
+#app{display:grid;grid-template-columns:84px 1fr;height:100dvh}
+nav{background:var(--card);border-right:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px}
+nav .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--ac2),var(--ac));display:grid;place-items:center;font-size:22px;margin-bottom:10px}
+nav button{background:none;color:var(--mut);width:68px;padding:8px 0;font-size:11px;font-weight:600}nav button span{display:block;font-size:22px}
+nav button.on{background:var(--in);color:var(--ac)}
+main{min-width:0;height:100dvh;overflow:hidden}
+#v-at{display:grid;grid-template-columns:340px 1fr;height:100%}
+#lista{background:var(--card);border-right:1px solid var(--bd);overflow:auto}
+.top{padding:14px;display:flex;gap:8px;justify-content:space-between;align-items:center;font-weight:700;position:sticky;top:0;background:var(--card);z-index:1}
+.c{display:flex;gap:10px;padding:11px 14px;cursor:pointer;align-items:center}.c:hover,.c.on{background:var(--in)}
+.av{flex:none;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#9be7c4,var(--ac));color:#fff;display:grid;place-items:center;font-weight:700}
+.c div{min-width:0;flex:1}.c b{display:flex;justify-content:space-between;gap:6px}.c small{color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n{background:var(--ac2);color:#fff;border-radius:99px;padding:0 7px;font-size:12px}
+#chat{display:flex;flex-direction:column;min-height:0;height:100%}
+#msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:78%;padding:8px 12px;border-radius:16px 16px 16px 4px;background:var(--in);white-space:pre-wrap;word-break:break-word}
+.m.out{align-self:flex-end;background:var(--out);border-radius:16px 16px 4px 16px}
+.m small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+#aviso{padding:4px 14px;color:#b45309;font-size:13px}
+#env{display:flex;gap:8px;padding:10px;background:var(--card);border-top:1px solid var(--bd)}#env textarea{height:46px;resize:none}
+.vazio{color:var(--mut);padding:30px;text-align:center}
+#vb{display:none}
+#v-di{height:100%;overflow:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-content:start}
+h3{margin:0 0 4px}.row{display:flex;gap:8px}.row>*{flex:1}
+.bolha{background:var(--out);border-radius:16px 16px 4px 16px;padding:10px 12px;white-space:pre-wrap;word-break:break-word;margin-top:8px}
+.bar{height:8px;background:var(--in);border-radius:9px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac2),var(--ac));transition:width .3s}
+#log{max-height:300px;overflow:auto;font-size:13px}#log div{padding:4px 0;border-bottom:1px solid var(--bd)}
+.ok{color:var(--ac)}.fal{color:#d33}.pul{color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.3s;max-width:90vw}
+#toast.on{opacity:1}
+@media(max-width:760px){
+ #app{grid-template-columns:1fr;grid-template-rows:1fr 62px}nav{grid-row:2;flex-direction:row;justify-content:space-around;border-right:0;border-top:1px solid var(--bd);padding:4px}nav .logo{display:none}
+ #v-at{grid-template-columns:1fr}#chat{display:none}#v-at.ver #lista{display:none}#v-at.ver #chat{display:flex}#vb{display:block}
+ #v-di{grid-template-columns:1fr}main{height:100%}}
+</style></head><body>
+<div id="login" class="card" hidden><b style="font-size:18px">💬 Caixa de entrada</b>
+<input id="senha" type="password" placeholder="Senha" onkeydown="if(event.key=='Enter')entrar()">
+<button onclick="entrar()">Entrar</button><small id="le" class="fal"></small></div>
+
+<div id="app" hidden>
+<nav><div class="logo">💬</div>
+ <button id="t-at" class="on" onclick="aba('at')"><span>💬</span>Atendimento</button>
+ <button id="t-di" onclick="aba('di')"><span>📣</span>Disparo</button></nav>
+<main>
+<section id="v-at">
+ <div id="lista"><div class="top">Conversas <button class="s" onclick="baixarSair()">Lista SAIR</button></div><div id="cs"></div></div>
+ <div id="chat">
+  <div class="top"><button id="vb" class="s" onclick="voltar()">←</button><span id="titulo">Atendimento</span><span></span></div>
+  <div id="msgs"><div class="vazio">Escolha uma conversa</div></div>
+  <div id="aviso"></div>
+  <div id="env"><textarea id="txt" placeholder="Escreva a resposta"></textarea><button onclick="enviar()">Enviar</button></div>
+ </div>
+</section>
+
+<section id="v-di" hidden>
+ <div class="card"><h3>Novo disparo</h3>
+  <label>MODELO APROVADO</label>
+  <select id="tsel" onchange="escolheu()" hidden></select>
+  <div class="row"><input id="tnome" placeholder="nome do modelo (ex.: oferta_dia)" oninput="prev()"><input id="tlang" value="pt_BR" style="max-width:110px"></div>
+  <label>VARIÁVEIS {{1}}, {{2}}… (coluna da lista ou =texto igual para todos; se o texto tiver vírgula, separe com | )</label>
+  <input id="vars" value="nome" oninput="prev()">
+  <label>CONTATOS (cole aqui ou escolha um arquivo .csv)</label>
+  <textarea id="cont" rows="6" placeholder="telefone,nome&#10;5575999999999,Maria" oninput="prev()"></textarea>
+  <input type="file" id="arq" accept=".csv,.txt" onchange="ler(this)" style="margin-top:6px">
+  <div class="row"><div><label>PAUSA (segundos)</label><input id="pausa" type="number" value="3" min="1"></div>
+   <div><label>&nbsp;</label><label style="display:flex;gap:6px;align-items:center;margin:0;padding:10px 0"><input id="rep" type="checkbox" style="width:auto">enviar de novo (teste)</label></div></div>
+  <div class="row" style="margin-top:14px"><button class="s" onclick="enviarLista(true)">Testar</button><button id="bgo" onclick="enviarLista(false)">Enviar</button><button id="bstop" class="s" onclick="parar=true" hidden>Parar</button></div>
+  <small style="color:var(--mut)">Deixe esta aba aberta até terminar.</small>
+ </div>
+ <div>
+  <div class="card"><h3>Pré-visualização</h3><div id="pv" class="bolha">Escolha o modelo e cole os contatos.</div><small id="resumo" style="color:var(--mut)"></small></div>
+  <div class="card" style="margin-top:16px"><h3>Andamento</h3><div class="bar"><i id="prog"></i></div><div id="log"><div class="pul">Nada enviado ainda.</div></div>
+   <button class="s" style="margin-top:10px" onclick="hist()">Ver últimos envios</button></div>
+ </div>
+</section>
+</main></div>
+<div id="toast"></div>
+
+<script>
+let tel=null,timer=null,parar=false,tpl=[];
+const $=i=>document.getElementById(i),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const e=$('toast');e.textContent=t;e.className='on';setTimeout(()=>e.className='',3500)}
+async function api(u,o={}){const r=await fetch(u,{...o,headers:{'x-senha':localStorage.getItem('senha')||'','Content-Type':'application/json'}});if(r.status===401)throw new Error('senha');return r}
+function sair(){$('app').hidden=true;$('login').hidden=false;clearInterval(timer)}
+async function entrar(){
+  if($('senha').value)localStorage.setItem('senha',$('senha').value);
+  try{await carregar();$('login').hidden=true;$('app').hidden=false;clearInterval(timer);
+    timer=setInterval(()=>{carregar().catch(sair);if(tel&&!$('v-at').hidden)abrir(tel,true).catch(()=>{})},8000);modelos()}
+  catch(e){sair();$('le').textContent='Senha incorreta'}}
+function aba(x){['at','di'].forEach(k=>{$('v-'+k).hidden=k!=x;$('t-'+k).className=k==x?'on':''})}
+
+/* ---------- Atendimento ---------- */
+async function carregar(){
+  const l=await(await api('/api/conversas')).json();
+  $('cs').innerHTML=l.length?l.map(c=>`<div class="c ${c.tel===tel?'on':''}" onclick="abrir('${c.tel}')"><div class="av">${esc((c.nome||'#').trim().charAt(0).toUpperCase())}</div><div><b><span>${esc(c.nome||'+'+c.tel)}</span>${c.naoLidas?`<span class="n">${c.naoLidas}</span>`:''}</b><small>${esc(c.ultima)}</small></div></div>`).join(''):'<div class="vazio">Nenhuma conversa ainda</div>';
+  const n=l.reduce((s,c)=>s+c.naoLidas,0);document.title=(n?`(${n}) `:'')+'Caixa de entrada'}
+async function abrir(t,quieto){
+  tel=t;const d=await(await api('/api/mensagens?tel='+t)).json();
+  $('titulo').textContent=(d.nome?d.nome+' · ':'')+'+'+t;
+  const b=$('msgs'),fim=b.scrollTop+b.clientHeight>=b.scrollHeight-40;
+  b.innerHTML=d.msgs.map(m=>`<div class="m ${m.dir}">${esc(m.texto)}<small>${new Date(m.t).toLocaleString('pt-BR')}</small></div>`).join('')||'<div class="vazio">Sem mensagens</div>';
+  if(fim||!quieto)b.scrollTop=b.scrollHeight;
+  $('aviso').textContent=d.sair?'Esta pessoa pediu SAIR: não envie mais mensagens.':(d.aberta?'':'Passaram 24h desde a última mensagem dela: só dá para enviar um modelo aprovado.');
+  $('v-at').classList.add('ver');if(!quieto)carregar()}
+async function enviar(){
+  const texto=$('txt').value.trim();if(!texto||!tel)return;
+  const r=await api('/api/enviar',{method:'POST',body:JSON.stringify({tel,texto})}),j=await r.json();
+  if(!r.ok)return toast(j.erro||'Erro ao enviar');$('txt').value='';abrir(tel)}
+function voltar(){$('v-at').classList.remove('ver');tel=null;carregar()}
+async function baixarSair(){
+  const t=await(await api('/api/sair')).text(),a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='lista_sair.csv';a.click()}
+
+/* ---------- Disparo ---------- */
+const TEL=['telefone','celular','whatsapp','phone','formatted phone','número','numero'],
+ NOME=['nome','nome limpo','display name','formatted name','public name','nome original','name'];
+const normTel=v=>{let d=String(v||'').replace(/\.0+$/,'').replace(/\D/g,'');if(d.length==10||d.length==11)d='55'+d;return d.length>=12&&d.length<=15?d:null};
+const limpaNome=v=>{const p=String(v||'').replace(/[^\p{L}\s'’-]/gu,' ').split(/\s+/).map(t=>t.replace(/^[-'’]+|[-'’]+$/g,'')).find(t=>t.length>=2);return p?p[0].toUpperCase()+p.slice(1).toLowerCase():'amiga'};
+function parseCSV(t){
+  const f=t.split(/\r?\n/)[0]||'',d=[';','\t',','].map(c=>[c,f.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0],rows=[];
+  let r=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const h=t[i];
+    if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}
+    else if(h=='"')q=true;else if(h==d){r.push(c);c=''}
+    else if(h=='\n'){r.push(c);rows.push(r);r=[];c=''}else if(h!='\r')c+=h}
+  if(c||r.length){r.push(c);rows.push(r)}
+  return rows.filter(x=>x.some(y=>y.trim()))}
+function contatos(){
+  const rows=parseCSV($('cont').value);if(!rows.length)return[];
+  let cab=rows[0].map(x=>x.trim().toLowerCase()),dados=rows.slice(1);
+  if(!cab.some(c=>TEL.includes(c))){
+    dados=rows;const n=Math.max(...rows.map(r=>r.length)),sc=j=>rows.filter(r=>normTel(r[j])).length;let jt=0;
+    for(let j=1;j<n;j++)if(sc(j)>sc(jt))jt=j;
+    cab=Array.from({length:n},(_,j)=>j==jt?'telefone':'coluna'+(j+1));
+    const jn=cab.findIndex((c,j)=>j!=jt&&dados.some(r=>/\p{L}{2}/u.test(r[j]||'')&&!/^https?:/i.test(r[j])));if(jn>=0)cab[jn]='nome'}
+  const vistos=new Set(),out=[];
+  for(const r of dados){const o={};cab.forEach((c,j)=>o[c]=(r[j]||'').trim());
+    if(/^(sim|yes|s|y|true|1)$/i.test(o.bloqueado||o['is blocked']||''))continue;
+    const t=normTel(TEL.map(k=>o[k]).find(Boolean));if(!t||vistos.has(t))continue;vistos.add(t);
+    o.nome=limpaNome(NOME.map(k=>o[k]).find(v=>v&&/\p{L}{2}/u.test(v)&&!/^sem nome/i.test(v)));o.telefone=t;out.push(o)}
+  return out}
+const params=o=>$('vars').value.split($('vars').value.includes('|')?'|':',').map(x=>x.trim()).filter(Boolean).map(c=>c[0]=='='?c.slice(1):(o[c.toLowerCase()]||'-')).map(x=>String(x).replace(/\s+/g,' ').trim());
+const modelo=()=>$('tsel').hidden?$('tnome').value.trim():$('tsel').value;
+function ler(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('cont').value=r.result;prev()};r.readAsText(f)}
+async function modelos(){
+  try{const j=await(await api('/api/templates')).json();tpl=j.lista||[];if(!tpl.length)return;
+    $('tsel').innerHTML=tpl.map((t,i)=>`<option value="${esc(t.nome)}" data-i="${i}">${esc(t.nome)} (${esc(t.idioma)})</option>`).join('');
+    $('tsel').hidden=false;$('tnome').hidden=true;escolheu()}catch(e){}}
+function escolheu(){const t=tpl[$('tsel').selectedIndex];if(t)$('tlang').value=t.idioma;prev()}
+function prev(){
+  const l=contatos(),t=$('tsel').hidden?null:tpl[$('tsel').selectedIndex];
+  $('resumo').textContent=l.length?`${l.length} contatos válidos`:'Nenhum contato válido ainda';
+  if(!t||!l.length){$('pv').textContent=t?t.corpo:'Escolha o modelo e cole os contatos.';return}
+  const p=params(l[0]);$('pv').textContent=t.corpo.replace(/\{\{(\d+)\}\}/g,(_,n)=>p[n-1]??'?')}
+function linha(cls,t){const d=document.createElement('div');d.className=cls;d.textContent=t;$('log').prepend(d)}
+async function enviarLista(teste){
+  const l=contatos(),m=modelo(),idioma=$('tlang').value.trim()||'pt_BR';
+  if(!m)return toast('Escolha ou digite o nome do modelo');if(!l.length)return toast('Nenhum contato válido');
+  $('log').innerHTML='';
+  if(teste){l.slice(0,8).forEach(c=>linha('pul',`(teste) +${c.telefone} → ${JSON.stringify(params(c))}`));return toast(`Teste ok: ${l.length} contatos`)}
+  if(!confirm(`Enviar "${m}" para ${l.length} contatos agora?`))return;
+  parar=false;$('bgo').disabled=true;$('bstop').hidden=false;let wl=null,ok=0,fa=0,pu=0;
+  try{wl=await navigator.wakeLock.request('screen')}catch(e){}
+  for(let i=0;i<l.length&&!parar;i++){const c=l[i];let r;
+    try{r=await(await api('/api/disparar',{method:'POST',body:JSON.stringify({tel:c.telefone,nome:c.nome,modelo:m,idioma,params:params(c),reenviar:$('rep').checked})})).json()}
+    catch(e){if(e.message=='senha'){sair();break}r={status:'falha',det:e.message}}
+    if(r.status=='ok')ok++;else if(r.status=='pulado')pu++;else fa++;
+    linha(r.status=='ok'?'ok':r.status=='pulado'?'pul':'fal',`+${c.telefone} ${c.nome}: ${r.status}${r.status=='ok'?'':' - '+(r.det||r.erro||'')}`);
+    $('prog').style.width=((i+1)/l.length*100)+'%';
+    if(i<l.length-1&&r.status=='ok')await sleep(Math.max(1,+$('pausa').value||3)*1000)}
+  $('bgo').disabled=false;$('bstop').hidden=true;if(wl)wl.release().catch(()=>{});
+  toast(`Concluído: ${ok} enviadas, ${pu} puladas, ${fa} falhas`)}
+async function hist(){
+  const h=await(await api('/api/disparar')).json();$('log').innerHTML='';
+  if(!h.length)return linha('pul','Nenhum envio registrado.');
+  h.forEach(x=>linha(x.status=='ok'?'ok':x.status=='pulado'?'pul':'fal',`${new Date(x.t).toLocaleString('pt-BR')} +${x.tel} ${x.nome}: ${x.status}${x.status=='ok'?'':' - '+x.det}`))}
+if(localStorage.getItem('senha'))entrar();else $('login').hidden=false;
+</script></body></html>
